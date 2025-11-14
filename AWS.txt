@@ -1,0 +1,975 @@
+#AWS
+#How to Create Key Pair-->
+Search Ec2 in search box--> In left pane search key pairs and click on that--> create key pair-->
+-->provide key pair name--> choose private key format as .pem create key pair--> a file will download--> save that file for future use
+------------------------------------------------------------------------------------------
+
+#How to Create Security Group-->
+Search Security Group and select --> create Security group--> provide name as WindowsSG--> provide any description--> In Inbound rule section--> add rule--> select http under type and under the source select anywhere-IP/v4--> as like this select HTTPs and RDP and select source anywhere-IP/v4--> keep outbound rule bydefault All Traffic--> and create security group.
+-------------------------------------------------------------------------------------------
+
+#Deploye html file on instance--
+- Search EC2 in search box--> select ec2--> under left pane click on instances--> launch instance--> provide name-->
+--> select windows--> select key Pair--> click on existing security group-->Select Windows SG--> Launch Instance.
+
+- connect with the instance--
+- press window key + r
+- type mstsc and hit enter.
+- in the remote desktop connection window-->press show options-->copy the public DNS from instance and
+--> paste it in front of computer...> copy and paste username--> and press connect.
+---> now upload the WindowsKeyPair.pem file and decrypt the password--> copy nd paste password.
+--> press ok/yes
+
+#
+-->Seach server manager in instance--
+--> wait untill all boxes turn red.
+--> go inside add roles and features.
+--> next--> next --> next--> select web server IIS--> next --> next --> next -->next --> install.
+
+#go inside c drive-> inetpub--> wwwroot--> create index.html --> save the file--> back to aws console-->
+go inside instance id--> copy public IP address and paste it in new tab--> here u will see html file content.
+
+# disconnect instance and terminate it.
+
+#Note--> always index.html is deployed but if we create other html file then after the public IP address
+we need to add / and file name to see its content.. eg. /about.html.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+-Elastic block storage--
+step-1
+launch windows instance
+-under elastic block store select volumes
+
+Note- The availability zone of instance and volume must be same 
+25-gb size
+select particular av zone
+- and create volume
+-refresh the volume then the volume state becomes available
+-back to the instances and connect with the instance.
+-minimize the instance and go inside your volume id
+- actions--> attach volume--> select your running instance.
+-select device name--> click on attach volume-->
+now the volume state is become in use-->
+- now configure the volume inside instance--> open server manager in instance--> 
+- on right hand top corner go inside tools and select computer management.
+-->disk management--> right click the red arrow of volume and select online
+-- again right click and select initialize disk.--> ok
+--> right click on the black ribbon and select new simple volume--> next--> next--> next--> next -->finish
+--> close server manager and check this PC.
+
+-->Now copy paste some files inside new volume from local system.
+
+--> Back to the the volume--> select ur volume--> actions --> Detach --> now volume state become available.
+
+-->See inside the instance whether volume is visible or not.--> close the instace--> terminate the instance--> delete the volume 
+--> we can attach multiple volume at single instance.
+--------------------------------------------------------------------------------------------------------
+
+snapshot-- it considered as backup of volume.
+steps--
+launch instance--> create volume--> attach volume--> copy data in volume
+now, select snapshot under elastic block store--> create snapshot--> select volume created by us in volume id-->
+--> create snapshot--> detach the volume--> delete the volume--> check inside the instance that volume is deleted or not..
+--> now recreate the volume using snapshot. --> select snapshot --> go in action and select create volume from snapshot--> select availability zone and create volume-->check inside volume whether it is created or not--> attach the volume--> and check in instance that data is visible or not.
+--> detach volume--> delete volume--> delete snapshot--> terminate instance.
+--------------------------------------------------------------------------------------------------------
+
+#Load balancer
+-launch instance
+-while launching instance take no of instances as two-- below summary of right hand side.
+- rename both the instances
+- deploy html files on each instance.
+- 
+-Go to target group below load balancing--> create target group--> choose target group--> target group name--> as TG-1--> NEXT--> 
+--> select All instances --> click on include as pending below--> create target group--> 
+--> go in the load balancer--> create load balanacer--> we use application load balancer--> click on under application load balancer--> create load balancer-->
+--> Give Load balancer Name--> under network mapping--> select all the availability zones--> reomove Default Security Group-->select windows securiry group--> 
+
+--> under listeners and routing select your target group-->  Create load balancer-->
+ 
+--> go in load balancer name --> copy the dns name and paste it into other tab--> 
+-->here we will see 'Welcome to instance-1' --> if you refresh the page 
+u will see Welcome to instance-2 --> as he load is transfered from instance-1 to instance-2--> delete target group--> delete load balnacer as well--> terminate both instances. 
+--------------------------------------------------------------------------------------------------------
+
+#Auto Scaling-->
+Steps--
+1. Search EC2 in services..
+2. Select Auto Scaling Groups.
+3. Create auto Scaling groups.
+4. Give any name to AutoScaling group.
+5. Under Launch template create a launch template.
+6.  in Launch template window-->provide Launch template name-->provide descrption-->under application and OS images-->select quickstart--> choose windows--> select all info as we use while creating instances--> create launch template--> 
+--> back to auto scaling group--> refresh the launch template --> select our own created template--> Next-->
+--> choose launch instance from template option--> next--> under instance type requirements select manually add instance types--> and select t2.micro-->
+--> select all three availibility zones--> Next	--> selected bydefault no-load balancer-->next--> group size keep capacity 1--> min capacity-1 --> max capacity-3 -->select target tracking scaling policy--> select metric type--> Average CPU utilization--> Next--> Skip notification--> skip tags for now--> Create Auto Scaling groups--> go in instances and connect with the instance--> 
+--> open browser in the instance and open 10-15 u tube videos which are 10 mins long..
+--> Now open the task manager inside instance and observe whether CPU utilization is above 70% for 5 mins.
+--> come back to AWS console and check whether new instances are launch or not. 
+--> when the CPU utilization drops below 70% then automatically the instance must terminated.
+--> delete the autoscaling group, delete the launch template and terminate the instance.
+--------------------------------------------------------------------------------------------------------
+
+#Deploye html on linux instance--
+Steps--
+-create key pair
+- Provide name as LinuxKeyPair
+-here select and download .ppk file
+-and create key-pair
+-create security group--> Provide name as Linux Security Group--> Inbound rule--> add SSH(Secure Shell/Secure Socket Shel) port --> add other two rules like Http and Https.--> outbound rule--> All Trafic--> Then 
+--> Launch Linux Instance.
+--> select OS as Amazon Linux --> select key Pair and Security Group of Linux.
+--> Search And Download Putty for Windows --> Using Puttty(third party software) we can connect linux or ubantu.
+--> Connect the Instance use SSH client.
+--> Select Instance and choose connect --> go to SSH client--> Copy From example under SSH client from 'ec2-user until the .com '. --> open the putty and paste it in host name in putty.
+
+--> on the left pane of putty expand SSH then expand Auth select credentials--> Browse the ppk file and open it under private key file for authentication --> Press Open --> Connect Once--> If Bird symbol is there then its done.
+-->in login as put--> ec2-user -->and press enter-->
+--> Put the Linux Commands --> Minimize the instance and copy Public IP and paste it in new tab.--> here u will see hello from linux instance.--> Close the Instance and terminate it.
+
+
+The Linux commands are :-->
+Linux commands:
+sudo su -> to select root user
+yum update -y -> it downloads dependencies used by linux 
+yum install httpd -y -> here we download apache service like IIS of microsoft
+service httpd start -> it will start the service
+chkconfig httpd on -> to check configuration of httpd
+cd /var/www/html -> it changes directory to create html file
+ls ->returns list of all files in current directory
+nano index.html -> create new file 
+write html code
+press ctrl+s
+to close press ctrl+x
+ls
+cat index.html -> to check contents of file
+--------------------------------------------------------------------------------------------------------
+
+#Deploye html file on ubuntu instance-->
+launch ubuntu instance-->Provide key pair and Security group as of linux--> connect instance using SSH client and repeat the procedure same as Linux instance.
+login as--> ubuntu 
+after successfully connected follow the below commands-->
+
+sudo apt update
+sudo apt install apache2 -y
+sudo systemctl start apache2
+sudo systemctl status
+sudo systemctl enable apache2
+cd /var/www/html
+sudo vi index.html
+Note-- to delete all the previous content from file --> press esc and ':1,$d'
+now write your content in that file and save and exit-->[To exit from file press esc and ':wq']
+--> copy the public IP from instance Id and paste it in another tab.
+--> check the content of html file is deploying or not.
+--> close that and terminate instance.
+
+-------------------------------------------------------------------------------------------------------
+
+#S3--> Simple Storage Service
+STeps--
+-Search s3 in services.
+- Click on create bucket--> provide name--> under Object Ownership choose ACLs enabled-->unchech block all public access--> click on I acknowledge in the warning box--> click on create bucket.
+- After creating bucket--> click on bucket name and upload objects --> Add 2-3 files and click on upload.	
+- If we open any object and copy the object url on browser tab then we will get error--> so to access the object we should make it public using ACL-->
+- Select Objects --> actions --> select make public using ACL--> Make Public.
+
+- to Access S3 bucket data on local system we use tnt drive 3rd party software.
+- Open that tnt drive and select Add mapped Drive
+- Click on edit storage account
+- CLick on ADD + 
+-Give AC Name.
+- Go to AWS console--> click on the ac name--> Select Security Credentials--> 
+--> Select create access key under access keys--> tik the checkbox--> 
+--> Download .csv file
+--> open the CSV file--> copy access and secret access key and paste it in tnt drive.
+--> add new account.--> save changes.
+--> now select your S3 Bucket --> CLick on OK.--> Add new Drive.--> click open--> u will see Z drive inside in ur this PC.--> Now Copy paste some more object into the Z Drive.--> Now see the S3 Bucket in AWS Console.--> Make public using ACL enable for that also.
+
+Note--What Ever Changes u do in any of the system it will reflect in both local as well as console.
+
+Delete All Objects--> Delete Bucket--> Delete Drive From TNT Drive.
+--------------------------------------------------------------------------------------------------------
+
+#s3 Glacier-->
+--we store historical data in this. It means that data u require after some 
+- Data store inside the vault.
+- s3: we use store day to day data.
+- s3-glacier: we need to store historical data.
+- S3- known as hot storage whereas 
+s3-glacier is known as cold storage.
+- S3 bucket charges are greater than glacier.
+- In s3 glacier data stored in encrypted/compressed format.
+- In Glacier we need to download the data which consumes time.
+--------------------------------------------------------------------------------------------------------
+
+Steps-- 
+Search s3 glacier in services--> create vault--> check region as mumbai and give name to vault--> create vault--> for that we require third party app that is (fast glacier) as ---> open that app-->add account--> give ac name--> give access key and secret access key from the yesterday's rootkeyssc excel sheet--> expand asia pacific Mumbai--> and select your created valut--> click on upload button and select upload files.
+--> go in console and check whether data is visible or not in vault.--> here u cannot see data as it is more secure than bucket--> 
+--> go in fast glacier select any on object and click on download button.--> here u will see three methods to download as expidited, standard and bulk
+--> timewise expidited<standard<bulk
+--> rentwise expidited>standard>bulk
+--> cancel the process otherwise charges will be taken.
+--> Delete all the files from fast glacier.
+--> Delete Vault. ( It will be deleted after 5-7 hours).
+--------------------------------------------------------------------------------------------------------
+
+#Deploye static website on s3 bucket
+Steps--
+create bucket--> 
+--> open that and upload 4 pages of static website on that bucket
+--> copy the URL of home.html and paste it in another tab--> It gives You error like Access Denied
+--> to remove that error go to the bucket name select all uploaded objects and click on actions and click on make public using ACL--> make public. 
+--> refresh the browser of url of home.html to see the changes.
+--> check the all links on that website are working or not.
+--> Delete objects and bucket.
+--------------------------------------------------------------------------------------------------
+
+
+SNS-- Simple notification service-->
+Steps--> Search SNS in services--> Give name to topic and click on next step-->Crate topic.
+--> Select Subscriptions under topics in left pane-->create subscription--> select topic from dropdown list--> select Email under protocol--> Enter a valid email Id--> 
+--> create subscription--> In the email click the confirmation link.--> check subscriptions status should be confirmed-> 
+--> Go in ur topic name click on publish message--> add subject and message body their--> Now click on publish message.--> mail will arrived
+
+Email-JSON-->
+--> go in subscription-->create new Subscription --> add protocol emailJSON-->Send Message to this Email ID in JSON Format.
+--> Create new Subscription--> Select Protocol as SMS--> Add Mobile nUmber -->delete subscriptions and topics--> If subscriptions not delted then check after three days.
+--------------------------------------------------------------------------------
+
+SQS--
+- Amazon simple queue service.
+- Search SQS in services
+- Select Create Queue--> Keep standard bydefault.
+- give name to queue--> create queue.
+- go in the queue name--> click on send and receive messages-->Type any message in message body--> click on send message--> scroll down-->here u will see
+number of messages and details about messages--> click on poll for messages-->when u select poll for messages the polling time to retrieve the message starts for 30 seconds--> if you click on edit poll settings then u can change the polling duration and even the message count--> if you click on id of message given below then u will see a body of message.--> whenever u select poll for messages the count of message will increase.
+--> Delete queue .
+--> Before deleting--> binding sns with sqs
+--> select queue go in actions and -->click on subscribe to sns topic--> here select ur topic name--> and subscibe--> 
+--> go back to SNS service and send a message--> come back to SQS and check the message is received or not using poll for messages.
+--------------------------------------------------------------------------------------------------------
+
+SDK-- Software development kit
+-A software development kit (SDK) is a collection of tools that help developers build software for a specific platform. 
+-SDKs can help developers save time and money by providing pre-built components and tools that allow them to quickly create features and functionality. 
+-SDKs can also reduce the costs associated with deploying and maintaining applications by providing simplified installation processes and updates. 
+
+Steps For Java--
+Download and Install Eclipse--> install jdk--> Download and 	 --> open terminal and type 'aws configure' --> provide access key, secret access key, region as ap-south-1 and default output format as json.
+--> create a maven project in eclipse -->choose quickstart--> add one maven dependency--> 		
+                <dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>ec2</artifactId>
+			<version>2.20.0</version>
+		</dependency>  
+-->After that it will take time --> then create a new java class and add below script in that--> 
+
+--> now run the project--> Instance will created.
+
+----------------------------------------------------------------------------------------
+#Steps for dot net--
+- Download Visual Studio -- community version--> while installng--> check-->1.asp.net web development 2.azure dev 3. .net desktop dev
+- open visual studio--> create a new project--> select console app--> and next--> give project name --> create project
+- erase the content of program -> copy the code from Ec2 instance creation and paste it in program.cs file
+- In the right hand side there is solution explorer window--> right click on project name and select manage nuGet packages--> then search Ec2 in the brows--> Select AWSSDK.EC2 and click on Install--> press ok.
+--> In the program.cs file hover mouse on error--> click the toggle button and select first option as 'using Amazon.EC2;'.
+--> repeat same thing for other error.--> Edit the service URL--> Put region as ap-south-1
+--> copy and paste access and secret access key and remove \r\n from the end.
+--> from the AWS console copy and paste the windows OS image ID, instance type, security group Id, key pair and availability zone.
+--> Save the Script and run it. Check in console whether instance is launch or not.
+--> Connect with instance 
+--> copy and paste the create volume script.
+--> provide size availability zone in it.
+--> comment the instance creation script from line no-9.
+--------------------------------------------------------------------------------------------------------
+
+
+#RDS-- Relational Database Service
+-rds--> It supports structured data  where as 
+-dynamoDb--> supports unstructured data.
+--> Search RDS in services--> Create Database--> Standard Create --> In engine options --> Select Mysql--> choose version--> in template choose free tier--> In settings we provide credentials--> Db instance identifier means give database name--> username bydefault admin and we can change it--> set password--> Instance config keep as it is--> storage keep as it is--> In connectivity change public access to yes--> create new vpc security group--> provide SG name and availability zone.--> just click on create database.--> 
+Step next--> Download MySQL Workbench.
+-- wait until the database is created in console--> 
+--> open workbench and click + button in the connections--> give any name to connection
+--> go in database name--> connectivity and security --> copy the endpoint from connectivity and security and paste it in hostname.
+--> username = admin--> password store in vault and type password that you created above.
+--> Test connection.
+--> there will a new database behind your root user.
+--> Delete Connection--> delete database--> delete snapshot and delete automated backup.
+Note--> It takes time to delete the database and after deleting the database u can delete the snapshot.
+--------------------------------------------------------------------------------------------------------
+
+#DynamoDB--
+- It is no-sql database service.
+Steps-->
+Search DynamoDB--> Create table--> Provide Partician key -->Provide Datatype--> keep table setting Default-->
+Create Table--> after status Active--> 
+--> Go in the Table name--> Explore table items--> create item--> we can add, delete and update attributes-->  data is displayed at item returned-->
+select object --> actions --> edit, duplicate and delete records--> 
+--> after this perform search operation--> query and Scan operation--> 
+--> We can use multiple search and filter functionality on that.
+--> Delete all items from table--> delete table
+task--> What is turn on deletion protection..?
+---------------------------------------------------------------------------------------------------
+
+#Cloud Trail--
+- It generates logs of our AWS activity.
+- CloudTrail is Enabled on your AWS account when you create it.
+- When any activity occurs in your AWS account, that activity is recorded in a CloudTrail event.
+- You can easily view recent events in the CloudTrail console by going to Event History.
+- Event History allows you to view, search, and download the past 90 days of activity in your AWS account.
+- Visibility into your AWS account activity is a key aspect of Security and operational best practices.
+- You can identify who or what took which action, what resources were acted upon, when the event occurred, and other details to help you analyze and respond to activity in your AWS account.
+- Steps--> Search CloudTrail in AWS Console.
+
+Note--> Use this Steps after Cloud Watch.
+Steps--> search cloudTrail --> go in the left nav--> Trails--> Create a Trail--> Provide Trail name-->untick 'Log file SSE-KMS encryption' --> check cloud watch logs click on new--> assign a role--> provide a new [because we are using two services with each other]-->next--> under events--> select management and Insight events--> under insights events select API call rate and API error rate--> next--> create trail
+--> Now Launch a Ec2 Instance and go inside buckets and checkout the objects.
+--> Delete Trail--> Delete Objects--> Delete Bucket--> delete Logs--> Terminate Instance.
+--------------------------------------------------------------------------------------------------------------
+
+#IAM [Identity and Access Management ]--
+- It allows you to manage users and their level of access to the aws console.
+- Steps-- Search IAM in services--> in left nav bar --> click on user and create user--> click on attack policy-->  search ec2 in permission and seach ec2--> select amazon ec2 readOnly access (for a new user)--> go inside the username --> select security credentials --> select enable console access--> select custom password there and provide a password--> and next--> download .csv file--> copy the url --> open incognito window--> and paste it in incognito window-->login the user and check ec2 service--> everywhere Invalid message will come.--> sign out the IAM account.
+--> Create a new user --> give name --> tick the Provide user access to the AWS Management Console --> I want to create an IAM user--> Custom password-->
+--> uncheck this 'Users must create a new password at next sign-in' checkbox.--> next--> attach policies directly--> search s3--> Amazon s3 full access.--> next--> login from that console--> seach s3 and create a new bucket--> Go in the original account and check whether bucket is created or not.--> root users can add objects in bucket -->
+--> Back to IAM service--> 
+
+#UserGroup-->
+--> Select user groups from left nav--> create group --> provide name-->  select both the users that we have created--> seach rds in policies--> select Amazon RDS read only access--> create user group--> go in the user account and delete the bucket--> search rds and try to create a database --> there also access will be denied--> logout the account --> back to the IAM service --> go inside first username--> click on + before policy name --> u can edit the json file and write effect as denied--> delete group -->delete users
+
+topic-2
+MFA--> multifactor Authentication--
+-Create IAM user--> provide username--> attach policy ec2 readonly--> provide security credentials and login the account--> logout the user-->
+-- Go in the username--> under console access click on enabled without mfa-> Select enable mfa--> provide device name--> select Authenticator app under MFA device--> click on next --> add MFA account--> open incognito window and sign in with the user--> logout the user --> delete the user
+
+
+------------------------------------------------------------------------------------------------------------------------------------------
+EFS- Elastic file System--
+
+- Used to share the file on network, so that each and every user can access it without server anywhere in the world.
+-if u want to use a file in any region then we use EFS.
+- it supported only by Linux instance.
+
+Steps-->
+--> we need to add a port of Linux SG.--> edit inbound rule--> add rule--> NFS--> done.
+--> Launch Linux instance--> number of instance-2--> Launch instance--> rename both instances.
+--> Search EFS --> Create file System--> Customize--> provide name--> untick Enable automatic backups--> untick Enable encryption of data at rest--> next-->
+--> under mount targets--> cross the default security group of all availability zones and select your availability zone--> next--> next-->create
+--> go to Ec2 --> connect first instance--> 
+
+sudo su
+ls
+sudo su - [It displays last login of user]
+ls dir [checks directory present or not]
+sudo yum install -y amazon-efs-utils [It is dependency to use EFS in Linux instance]
+ls
+sudo mkdir efs [It create path of efs]
+
+SO, now we have to connect efs with Linux so for that go inside efs tab and go in the name of efs and click on attack button--> copy the link below this line  'Using the NFS client:' and paste it inside the putty-->....(if this is not working then use this command and then paste fromnfs client--> nslookup fs-0c4e32201d7c803d1.efs.ap-south-1.amazonaws.com-->)
+
+cd efs
+nano tek.txt
+type--> We are Learning Efs--> ctrl+s--> ctrl+x
+cat vi tek.txt
+
+
+Minimize putty-->
+Connect second instance in putty--> 
+sudo su
+ls
+sudo yum install -y amazon-efs-utils
+ls
+sudo mkdir efs
+ls
+paste the link below this line  'Using the NFS client:'
+cd efs 
+ls [the file tek.txt which is from first instance is shown here]
+-->now modify this file --> go and check inside first instance that the changes are redirected or not in that file.
+
+--> Terminate Both instances and delete efs.
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+Elastic bean stock-- 
+-It is PaaS service.
+- It is used to auto deployment of applications.
+- Prerequisite- You need a application to deploy.
+- It is free of charge service.
+
+#Steps-->
+---------
+Using Java App-->
+==================
+- Search Elastic BeanStalk --> Create Application --> Provide Application Name--> Provide Domain Name and check availibility--> choose platform as java--> Platform branch as Correto 8--> Inside Application Code -->select Upload your code--> choose local file--> upload the jar file--> Provide any Lable--> Next --> select key pair as Linux key pair--> select VPC--> tick the checkbox of Activated --> select all the three availability zones --> next --> select Security Group--> keep instance type only t3.micro--> next --> under CloudWatch Custom Metrics - Instance select --> Instance Health --> Under CloudWatch Custom Metrics - Environment select Application Request Total--> under Environment Properties--> add new Property that is SERVER_PORT and value should be 5000--> next --> submit
+
+Using dot net App-->
+===================
+
+Steps--
+- Download and install AWS tool kit for Visual code.
+- https://marketplace.visualstudio.com/items?itemName=AmazonWebServices.AWSToolkitforVisualStudio2022
+- We use this toolkit for connecting AWS account with visual studio.
+- Open visual studio. 
+- search MVC in templates and select ASP.NET core web app having C# in the symbol.
+- next--> provide Project name--> 
+-> while creating AWS account in visual studio. select profile type as IAM user role.
+
+--------------------------------------------------------------------------------------------------------
+
+#Cloud Watch-->
+- Amazon CloudWatch is a monitoring service from Amazon Web Services.
+- (AWS) that helps users track and collect metrics, monitor log files, and set alarms for AWS resources and applications. 
+- It can be used to monitor the health, performance, and resource utilization of AWS infrastructure and applications, both on-premises and in the cloud.
+
+#CloudWatch can help with:
+- Operational issues: Monitor and fix issues.
+- Performance: Measure and optimize performance through logging.
+
+Steps-->
+-launch EC2 Instance--> 
+-Search Cloud Watch--> in left nav click on Alarms--> click on All Alarms--> create alarm-->select metrics--> EC2--> Per instance matrics--> go in the ec2 and copy the instance ID--> and paste it in Search box of matric--> select CPU Utilization and click on select Metric--> scroll down and go in the conditions--> select Greater/Equal and provide threshold value = 70.--> next--> remove SNS--> scroll down and go in the EC2 actions and click on Terminate this instance--> next--> provide any name to alarm (demoScaleOutAlarm)--> next--> create alarm
+Note--> State of alarm will change from 'Insufficient Data' to 'OK' after some time when it will collect all data of your instance.
+-->go to Instance --> select instance--> Actions-->Monitor and trobleshoot--> Manage CloudWatch alarms--> Edit an Alarm--> under search for alarm and click on your Alarm--> Update. --> Now check inside instance that Alarm is attached or not.
+
+--> Now connect your instance--> while connect you can monitor your CPU utilization from instance id and click on monitor --> CPU utilization--> enlarge and check.
+--> When You CPU utilization of Your instance will go above 70% till 5mins then your instance will automatically terminated because of alarm. and now go in the alarms and check state.
+Delete Alarm--> Terminate Instance.
+
+--> Assignment--> Try this using SNS service.
+--------------------------------------------------------------------------------------------------
+
+VPC--> Virtual Private Cloud
+#why we need vpc--> To securely isolate and control network environments.
+Note--> when we create VPC, we provide CIDR range of IP's.
+
+#What is subnet--> A Subnet is a smaller, segmented part of a larger network that isolates and organizes devices within a specific IP addresses range.
+Note--> When we Create subnets, we provides Ips range and that range should be inside vpcs.
+
+#what is route Table --> A route table is a set of rules, called routes that are used to determine where network traffic from your subnets or gateway is directed. Each subnet in your VPC must be associated with a route table, which controls the routing for that subnet.
+
+#Internet Gateway--> An Internet is a Computer that allows communication between instances in your VPC and the internet.
+
+#Security Group--> Network Firewall rules that control inbound and outbound traffic for instances.
+
+#Network ACLs(Access Control Lists)--> Optional layer of security for your VPC that acts as a firewall for controlling traffic in and out of one or more subnets.
+-Note: You can only allow traffic in Security Group but You can allow and deny traffic in ACL.
+
+#NAT(Network Address Translation) Gateway--> Enables instances in a private subnet to connect to the internet or other AWS services, but prevents the internet from initiating connections to those instances.
+
+#VPC Peering--> A Networking Connection between two VPCs that enables you to route traffic between them privately.
+
+#VPC Endpoints--> Allows you to privately connect your VPC to supported AWS services and VPC endpoint services powered by AWS PrivateLink.
+
+#Steps-->
+--> Search vpc in services--> create vpc --> select VPC only--> give vpc name--> CIDR[ classes interdomain cloud ].--> IPV4 CIDR given 10.0.0.0/26--> Create VPC-->   
+Create Subnet--> select your VPC--> provide subnet name --> select availability zone -->10.0.0.0/27 ap-south-1 --> provide size --> create subnet
+--> create one more subnet--> select VPC provide name --> provide zone--> block--> 10.0.0.32/27--> create subnet--> 
+
+-->go in route tables--> Edit name of r route table--> go in the route table ID--> select subnet associations--> edit subnet associations--> select public subnet--> save associations.-->
+-->create a new route table--> provide name--> select VPC--> create route table--> go inside the subnet association--> Edit subnet associations--> select private subnet group -->save associations
+
+--Go in Internet gateway--> Create Internet gateway--> give name --> create internate gateway--> go in internet gateway name--> actions--> attach to vpc-->  select VPC--> attach internet gateway--> go in the route table--> edit routes--> add route--> select 0.0.0.0/0 destination --> in target select Internet gateway --> save changes.
+
+--go in nategate way --> create nate gateway --> provide name --.. select subnate--> public subnet-1 --> allocate elastic IP--> create nate gateway--> go in the route table -- private IP--> edit routes--> add routes--> destination same 0.0.0.0/0 target natgateway--> save changes--> 
+assignment--> Launch instance in our public subnate-->
+-->delete all things
+delete Natgatway--> detach Internet gateway--> delete internet gateway--> delete VPC--> Release Elastic Ip--> 
+
+
+
+==================================================== Git =========================================================
+
+#Git Hub-->
+-https://git-scm.com/download/win  --> download git through Above link.
+Steps->
+-create account--> search GitHub on google--> click on sign up--> provide emailId, password and username-->next-->
+-->solve the puzzle and create the account--> After Creating account--> Create a new Reository--> 
+--> Create a new folder on desktop and create index.html in that. --> Right click in that folder and click on open gitbash here--> write down following steps one by one in that--> 
+-- git init
+-- git add .
+-- git commit -m "First Commit".
+-- git branch -M main
+-- git remote add origin https://github.com/rushidivase/batch11.30.git  [replace this url with your repository url]
+-- git push -u origin main
+
+
+================================================ Devops =================================================
+
+#Code Commit-->
+- Repository stores in code commit.
+- go inside repositories--> Create Repository--> so provide Repository name--> create repository->
+-> duplicate the current tab and search the IAM service--> create user--> give username--> attach policies directly--> search code commit--> select code commit full access--> go in username--> security credentials--> select generate credeatials--> HTTPs Git credentials--> generate credentials--> 
+--> create new folder on desktop--> open the folder --> right click and open git bash here--> 
+--> type git clone and paste the HTTPs URL which we get from code commit repo--> Now git credential manager will open --> copy and paste username and password there--> then the repository will be cloned in local system--> Copy and paste some files inside the repo--> back to git bash--> change the directory 
+--> cd repo(repo_name)
+--> ls-(display)
+-->git add . 
+-->git commit -m "msg" 
+--> git status
+--> git push.
+
+-->create a new file in remote repo--> select add file--> create file--> write the text provide file name with extension, provide Author name, email id and commit message--> select commit changes.
+--> go in git bash and type the command git pull --> Now check the local repo folder--> u will see the new file created over there--> 
+assignment-- Clone Repository using another System.
+--------------------------------------------------------------------------------------------------------------------
+
+#CodeDeploy
+create remote repository and clone it in local repository--
+create one index.html file--> write basic code inside it--> back to git bash--> cd repo--> git add . --> git commit -m "index file added"--> git push-->
+refresh and check whether file is added or not--> back to the folder--> create one text file named--> 'appspec.yml'--> open the file with notepad-->
+--> Search on google -> Code deploy appspec--> open first link --> copy the available code and paste in yml file--> not all code just from version to runas--> Edit yml file--> 
+- source: /index.html
+-destination: /var/www/html/ 
+-location: scripts/dep.sh
+--> save the file
+--> Back to the Folder--> create a new folder by name 'scripts'--> open that folder --> create a new text document --> dep.sh --> open the file in notepad and write the following code--> 
+#!/bin/bash -- (meaning-which interpretor we used-- #-comment, !- bang, it tells which interpreter is used to execute the script)
+--> install apache --> sudo apt-get install -y apache2.
+--> rm /var/www/html  --(rm stands for remove-->it removes the default index file which is created automatically when apache2 gets installed..)--> service apache2 start.--> save the file-->
+--> Go in git bash--> git add.--> git commit -m "yaml file is added"
+-->git push
+--> check in code commit whether files are added or not.
+#Note-- sometimes there is issue in yaml file because of indentation--> so open yaml validator on google and check it is valid or not.
+
+--> Duplicate tab and open IAM service--> go in roles and create role--> select AWS service(because of we r going to deploye on ubantu)--> select ec2 under usecase--> search ec2 and select ec2 full access--> search code deploye--> amazonEC2roleforAWScodedeploye, AWS code deploye role, AWS code deploye full access--> NEXT--> Provide Role name--> give name like ec2-to-codedeploy --> create role-> crate one more role--> select aws service--> select usecase as CodeDeploye--> there is only one permission bydefault selected and next--> Give role name as CodeDeploy-1-to-ec2 
+
+##Day-2
+Steps-
+--> Launch Ubuntoo instance--> use Linux key pair and Linux security group--> go in advanced details at the bottom--> under IAM instance profile select ece-to-codedeploy role--> scroll at bottom--> write script in that--> search AWS code deploy agent on google on ubuntu--> open first link--> copy paste the steps into the instance (refer notes) 
+--> Inside the fourth command edit bucket name and region idenfier from the list -->
+--> connect the instance--> 
+--> open the putty--> 
+--> connect the instance using putty--> then --> type sudo su--> sudo apt update--> check the status using  'systemctl status codedeploy-agent'
+--> next close putty--> 
+-->Search code deploye in services--> go in applications--> create application--> give application name--> select EC2/On-premises  under compute platform--> create application--> 
+--> select create deployment group--> provide group name--> under service role--> select codedeploy-to-ec2 under EC2---> Under environment configuration select amazon ec2 instance-->select name under key and instance name under value-->  under deployment settings check whether all at once selected or not--> untick the Enable load balancing check box under load balancer--> create deployment group-->
+
+-->go in pipelines under code pipeline from left pane--> create pipeline-->choose build custome pipeline--> provide name--> pipeline type= V2 --> scroll--> NEXT--> select source as AWS CodeCommit or GitHub via OAuth --> select repo name as repo(our repo name)--> Branch name Master--> Next--> Skip build stage--> skip again--> Select AWS code deploy--> select application name and deployment group--> NEXT-->create pipeline-->  Copy the public IP of instance and paste it in another tab--> edit the index file through the git bash (nano index.html)--> cat index.html-->git add. --> git commit -m "msg"--> git push-->and check the changes are reflected or not(after completion of pipeline)--> delete pipeline --> application--> instace and repository--> 
+---------------------------------------------------------------------------------------------------------------------
+
+#Deploy Java Project using Code Pipeline.
+========================================
+
+step-1
+-create repo in code commit
+- Create folder on desktop and clone the repo here
+- open the repo and paste the java project inside that --> 
+-->cd repo -->git add. --> git commit "m" --> git push-->
+
+step-2
+--> Search elastic bean stalk in services--> create application--> give app name--> myjavaapp--> give environment name--> domain as myjavaapp(check availibility)-->  choose platform as tomcat--> choose platform number latest(tomcat)--> next--> in service access choose Create and new service role--> select key-pair as Linux key pair--> select ec2-to-code deploy under EC2 instance profile--> Next--> Select Default VPC--> tick the activated checkbox--> tick all the availability zone--> NEXT--> Under EC2 Security group select Linux security group-->
+--> remove the default instance type and select t2.micro--> (Note--> if t2.micro is not available then select t3.micro)--> NEXT --> select enhanced in monitoring--> under cloudwatch custom matrics--> select 'instance health'--> under cloudWatch Custom matrices select ApplicationRequestTotal --> NEXT -->Submit--> 
+
+Step-3
+--> Search code pipeline--> create pipeline--> provide name --> Next--> select AWScodeCommit as source--> Select repository name and branch name as master--> Next--> Under build provider AWS code build--> click on crate project--> under new opened window provide the project name-->  OS as Linux--> under build spec select use build spec file--> untick the cloud Watch logs--> continue to code pipeline--> NEXT-->skip test stage -> Under Deploye provide-> select AWS elastic bean stalk--> select application name and environment name-->next--> create pipeline--> 
+--> Now search ec2 under services and copy paste the public IP of instance--> 
+---> Edit the index file in the remote repo--> go in repo name/src/main/webapp/index.jsp --> select/edit and change something--> provide author name and email address and message--> commit changes--> after success refresh the index page--> now Date will be updated--> 
+--> Delete Pipeline, Environment in elastic bean stalk--> Application in elastic beanstalk --> delete build project--> release elastic IP under ec2--> delete repo.
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+#Deploy Django Application using Code Pipeline-->
+Django--
+wget https://aws-codedeploy-ap-south-1.s3.ap-south-1.amazonaws.com/latest/install
+
+Steps--> 
+Create a repo clone it and paste Django project in that.
+and follow the same steps of html file.
+--> After hitting public IP of instance it will show you error.
+--> to resolve that add a inbound rule as 8000 in the Security Group.
+--> Modify URL as mensioned below
+--> http://13.127.10.27:8000/
+
+===============================================Docker======================================================
+
+#Docker:1--
+========
+- Before Docker We can Deploy a single Application on Single Server.
+- Server have Configuration, so if we deploy each application on separate server then our cost will increase.
+- So with the help of Docker we can deploy multiple applications on a single server into containers.
+- Docker is Containerization tool.
+
+#Define Docker-->
+It is a software development tool and a virtualization technology that makes it easy to develop, deploy and manage applications by using containers.
+
+#Container--> It refers to a lightweight, standalone, executable package of a piece of software that contains all the libraries, configurations files, dependencies and other necessary parts to operate the application.
+eg.. Ubuntu + Python + Dependencies	
+refer diagram
+
+Note--> 
+- If Load is Increased in any container then auto Scaling is there but it takes 2-3 mins.
+- If Load is Increased in any container then replicate will create within few seconds using kubernates.
+- Containers are loosely couples with each other. so if there is issue in any of the container then it wont affects other Container.
+- In container, only that much files are installed which are required to run application. other common files are taken from base OS.
+- Base OS and Docker OS should be same as preferable.(If not same there is no issue).
+
+#Docker Image--> It is static representation of the app or service and its configuration of the app or service and its configuration and dependencies. It is used to create Docker Containers. It is read-only immutable template that defines contains application libraries and dependencies. Docker Images are stored in the docker Registry.
+
+
+*Deploye html file in Docker container-->
+--> Launch Linux instance--> Connect with the instance--> 
+commands:
+sudo su
+yum update -y
+yum install docker
+service docker status--> to check status of docker
+press q to quit
+service docker start --> to start docker
+service docker status --> it will show active
+
+docker images [to list all docker images available in instance]
+search 'docker hub' on google--> search ubuntu and copy the command and paste in putty-->
+command-- docker pull ubuntu
+
+vi index.html [for creating index.html]
+<h1>Hello from docker</h1>
+to quit press ecs+ :wq
+cat index.html
+
+docker images
+
+vi Dockerfile
+      FROM ubuntu
+      RUN apt update -y
+      RUN apt-get install apache2 -y
+      COPY index.html /var/www/html	
+      EXPOSE 80
+      CMD ["apachectl", "-D", "FOREGROUND"]
+cat Dockerfile
+docker build -t img1:v1 .
+docker images
+docker run -p 80:80 imageid
+
+Right click on putty and duplicate it
+sudo su
+docker ps --> check list of running docker container
+docker stop containerId --> to stop running container
+docker ps
+docker ps -all --> it shows running as well as stopped containers
+docker stop containerId --> it Stops the Container.
+docker rm containerId --> It remove the container.
+close the putty--> terminate the instance.
+---------------------------------------------------------------------------------------------------------------------------
+
+#Docker:2
+==========
+
+#Launch Multiple containers in single instance--> 
+
+Steps-->
+--> Repeat same steps as above uptil the command docker ps--> Now below this command edit index.html file --> vi index.html --> edit this-> docker build -t img2:v2 .
+--> docker run -p 5555:80 image_id [to get image_id use docker images]--> duplicate current putty session --> sudo su docker ps--> there should two containers--> edit the security group --> add 5555 port in it.--> In front of public IP add :5555 --> Hello from container 2--> Stop the Container and Check--> close the putty and Terminate the Instance.
+
+-----------------------------------------------------------------------------------------------------------------------------
+
+#Docker:3
+==========
+
+#Deploy Static Website using Docker-->
+--Launch Linux instance--> Install Docker in that-->[Inshort repeat steps--]
+
+Note: Modify Dockerfile according to requirement.
+
+Dockerfile
+ FROM ubuntu
+      RUN apt update -y
+      RUN apt-get install apache2 -y
+      COPY index.html /var/www/html	
+      COPY home.html /var/www/html
+      COPY about.html /var/www/html
+      EXPOSE 80
+      CMD ["apachectl", "-D", "FOREGROUND"]
+
+
+--------------------------------------------------------------------------------------------------------------------
+
+#Docker:4
+=========
+#ECR-[Elastic Container Registry]
+- We store Docker image inside this for future use.
+- this is like our repository.
+- It allows developers to store, share, and deploy container images, and integrates with other AWS services to create an ecosystem for managing containerized applications.
+
+Search 'amazon ecr public gallery' on google--> 
+
+Steps-->
+-Launch Linux Instance--> Search ECR --> create a private Repo--> provide name--> create repo.
+--> connect Instance--> 
+sudo su 
+yum update -y
+yum install docker -y
+service docker start
+vi Dockerfile
+
+FROM ubuntu
+RUN apt update -y
+RUN apt-get install apache2 -y
+COPY index.html /var/www/html
+EXPOSE 80
+CMD ["apachectl", "-D", "FOREGROUND"]
+
+--> create index.html also
+--> docker build -t img1:v1 .
+--> docker images
+
+--> aws configure
+--> paste access key --> enter --> paste secrete access key --> enter --> enter --> enter--> 
+--> go to ecr repo--> view push commands--> copy first command and paste as it is in the putty--> 
+--> skip second command--> edit third and fourth command and paste it in putty (Edit image name and tag name only)
+
+eg. 
+Note--> In this my image name--> img1, tag name--> v1, repo name--> myrepo03
+docker tag img1:v1 058264073314.dkr.ecr.ap-south-1.amazonaws.com/myrepo03:v1
+docker push 058264073314.dkr.ecr.ap-south-1.amazonaws.com/myrepo03:v1
+-------------------------------------------------------------------------------------------------------------
+
+#Docker:5
+=========
+#Deploye Serverless Applications- ECS-[Elastic Container Service]
+- Launch a Linux instance--> 
+- Connect with instance--> Install Docker --> And create Image --> create repository in ECR--> provide name--> go in repo name --> select viewpush command nd copy paste the commands inside putty after configuring AWS.
+- close putty -->
+--> Search ECS 
+--> Create Cluster--> under Infrastucture select AWS fargate which is serverless.
+--> Select Create--> Go in Task defination--> crate new task defn 2--> give family name--> choose launch type as AWS farget--> Inside Task size select 0.5CPU and 1 gb memory--> 
+--> Inside Container-1 provide Container name--> Search AWS ECR public Gallery--> Select NGiNX--> select the first link--> COpy the URI--> and paste it in Image URI--> 
+--> Under the logging untick use log collection--> Create.
+--> Go inside the Clustor name-> scroll below and select Create service--> under deployment configuration select our task family--> Provie Service Name--> Under Networking Select Linux Security Group--> Expand Load balancer--> select Application Load balancer--> Provide Load balancer Name--> Provide Target Group name--> and create--> After Service is Created go in load balancer Name Inside EC2 Service--> Copy the DNS name and paste it in New Tab--> Here u will see the Welcome Page of Enginix--> delete service, task, cluster, ECR repo, load balancer and terminate instance.
+
+#Assignment--> Try this with image from ECR.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------
+
+#Kubernetes-->
+================
+- called as k8s
+- It is container management tool.
+- To scale up and scale down the containers we use orchestration platform/ tool.
+- We can use kubernates for scale up and down.
+- Docker have other tool also. same as Kubernetes.
+- Kubernates Hold 60-70% share in industry for container scalability.
+
+#There are two core pieces in Kubernates Cluster-->
+1.Control Plane(Master) 2VCPUs and 4GB RAM-
+-The controls the entire cluster and the workloads running on them. Include components like the API Server, Scheduler and Controller Manager.
+
+2. data plane-
+-These are nodes on which can be run containerized workloads.
+-Each node is managed by the kubelet, an agent that receives commands from the control plane.
+
+Note--> Refer Kubernetes architecture Diagram.
+
+
+#Deploy Image using Minikube-->
+
+#Download minikube
+--> For that go to minikub site and copy the link and paste it in Windows Powershell.
+--> using second command set path or set path to Environment Variables.
+--> to check open the powershell and type minikube.
+--> download Docker Desktop--> open it.
+
+- create a demo folder inside your C drive and and create a file in that like tomcat.yaml and go to google and search 'yaml deployement kubernates' and go to documentation and copy the deployement code and paste it in tomcat.yaml after that do some modification in that 
+
+
+*********************
+#tomcat.yaml
+ 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+      - name: tomcat
+        image: public.ecr.aws/nginx/nginx:1.27.1-alpine3.20-perl
+        ports:
+        - containerPort: 80
+
+********************
+
+--> go to aws ecr public gallery and copy the ngnix URL and paste infront of image.
+--> after this create another file like service.yaml at same location and go to google and search 'service yaml deployement on kubernates' and copy the code and modify and check on yaml validator---
+
+********************
+service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: example-service
+spec:
+  selector:
+    app: tomcat
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+
+********************
+- copy the file path and paste in PowerShell like 'cd C:\Demo' 
+- then type 'minikube start'.
+--> After this check inside docker that container is there or not
+
+- kubectl apply -f tomcat.yaml
+- kubectl apply -f service.yaml   
+-Note--> If there is error then close and open powershell again and retype.
+- kubectl get ns    
+- kubectl get svc   [to check service]
+- kubectl get pods  --{to check the pods}
+- open another tab of Windows powershell 
+  in that -- type  -->  cd C:\Demo --> minikube tunnel
+- go to previous tab and type 'kubectl get svc' copy the Ip and paste it in new tab. the NGnix window is showing there.
+
+----------------------------------------------------------------------------------------------------------------------------------------
+
+#EKS: Elastic Kubernetes Service
+
+-Without using minikube.
+- We can deploy image inside pods.
+- Why we use prefer EKS because we can integrate it with other services like IAM.
+- We can scale up and scale down using auto scaling.
+- minikube not directly provide this services, so 
+
+Steps-->
+--> Search EKS--> Add cluster--> create --> provide name--> provide version(one before latest)--> duplicate Tab --> go in the IAM --> Roles--> create role--> usecase as EKS --> and select EKS cluster--> next--> provide role name--> create--> back to eks--> Refresh the role and select the role-->
+select next -->next-->next--> create.
+
+--> create a new role in IAM Service--> under usecase select ec2--> search CNI policies-->select 'amazon eks CNI policies'--> Search EC2 container and select 'amazon Ec2 container registry readonly'--> search worker node and select 'amazon EKS worker node policy'--> Give Role Name as                         workernodepolicyRole --> create role.
+
+--> now we have to download aws cli so search AWS cli on google, copy first command and paste it in CMD.--> setup will open.
+
+-->When the Status becomes active--> go in compute tab for creating node group--> Select add node group--> give name myNodeGroup--> select worker node policy role--> next--> select instance type as t2.medium //skip t3.medium because charges are high--> next--> next-->create
+
+--> under the node group desire size is 2--> therefore two nodes will be created above it--> 
+
+--> close the command prompt and open new CMD and check aws version using 'aws --version' command-->type 'aws configure' and type access key and secrete access key--> region as ap-south-1 --> output format as  skip-->
+ 
+--> type aws and hit enter--> type kubectl --> Now we have to connect AWS cli to cluster
+--> aws eks --region ap-south-1 update-kubeconfig --name myf13 
+--> kubectl get nodes
+--> kubectl get svc 
+--> kubectl get pods 
+--> kubectl get ns [to get namespace(no need)] 
+--> Now we have to create pod and bind it to port 
+--> kubectl run pod1 --image=nginx [to deploy image on pods]
+-->  kubectl get pods 
+--> kubectl expose pod pod1 --type=NodePort --port=80 --name=my-first-service [bind port and pod] 
+--> kubectl get svc
+--> kubectl get pods -o wide [to check on which pod our image is deployed ] 
+
+--> to check on which node is there--> go to console -->ec2--> and first and second Id to check private IP instance ID--> SO which instance's private Ip is matched copy the public IP of that instance and paste it in new Tab--> error is showing --> so check port number in command prompt and type in front of IP after colon --> still error then go to security group of instance and add inbound rule--> add rule --> All traffic--> CIDR block as 0000 --> save --> now refresh the page --> Ngnix will show there. 
+
+--> If you want one more image so create one more pod--> we can run multiple container in single pod but its not recommended because they are tightly coupled--> 
+
+-->for that 'kubectl run pod2 --image=nginx' repeat from this command
+
+#Closing--> close command promt--> delete Node group--> delete autoscaling group --> delete cluster.
+Note: delete compulsory its chargable.(t2.medium)
+copy paste second command--> 
+
+
+----------------------------------------------------------------------------------------------------------------------------------------
+
+#Terraform--> 
+============
+
+-- It is IaaC. [infrastructure  as Code] 
+-- It provide IT infrastructure. It is software tool. It uses HCL language. 
+-- HCL (HashiCorp Configuration Language) is a configuration language used for infrastructure automation. 
+-- It is not cloud dependent. It supports multiple cloud providers.
+-- extension -- .tf --> We write script inside this.
+-- 
+
+Download-->
+--> Search and download terraform [AMD64].
+--> extract file and create a folder terraform inside the C drive and paste terraform.exe inside that.
+--> Add path in Environment Variables.
+--> open cmd and type terraform 
+--> After this you will see some commands.
+Main commands:
+  init          Prepare your working directory for other commands
+  validate      Check whether the configuration is valid
+  plan          Show changes required by the current configuration
+  apply         Create or update infrastructure
+  destroy       Destroy previously-created infrastructure
+
+
+Steps-->
+--> Create a folder on desktop --> create a file like main.tf 
+--> Search 'Terraform AWS provider'.
+--> copy the code and paste it in main.tf file. edit this.  [# - means comment]
+
+main.tf
+********
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+# Configure the AWS Provider
+provider "aws" {
+  region = "ap-south-1"
+}
+
+# Create a VPC
+resource "aws_vpc" "example" {
+  cidr_block = "10.0.0.0/16"
+}
+
+*********
+
+--> open cmd in that folder and type below commands.
+--> terraform init
+--> terraform fmt
+--> terraform validate
+--> terraform plan
+--> terraform apply
+--> type yes
+
+--> goto the console and check the New VPC created or not.
+--> goto the main.tf and change ==> cidr_block = "10.0.0.0/24
+--> goto cmd type below commands
+--> terraform validate
+--> terraform plan
+--> terraform apply
+--> type yes
+
+--> Now go to console and check where the changes are redirected or not.
+
+--> go to main.tf
+--> copy the #create vpc code and paste it below and change name and cidr like below.
+
+************
+# Create a VPC
+resource "aws_vpc" "example-1" {
+  cidr_block = "192.0.0.0/24"  
+}
+************
+
+--> repeat commands from validate
+--> go to console and check new vpc will be there.
+
+--> Now we have to delete all things
+--> terraform destroy -target aws_vpc.example [where example is resource name. this is for particular vpc] 
+--> type yes.
+
+--> Now we have to delete all the things--> so for that go to main.tf and comment the crate VPC code and repeat commands from 'terraform validate'.
+--> Note --> This is for vpc script. --> goto Terraform site--> search key pair and hit enter --> scroll and check the script.--> Check other scripts and try it for assignment.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
